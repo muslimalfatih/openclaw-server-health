@@ -1,7 +1,6 @@
 # OpenClaw Server Health Monitoring
 
 [![ClawHub](https://img.shields.io/badge/ClawHub-%40muslimalfatih%2Fserver--health-blue)](https://clawhub.com/@muslimalfatih/server-health)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 A lightweight server monitoring skill for OpenClaw agents. Displays system metrics, process information, and service status through a clean command-line interface optimized for Telegram and terminal use.
 
@@ -80,42 +79,18 @@ Performance impact is minimal—the script typically completes in under 500ms an
 
 ## Technical Details
 
-**Language:** Bash 4.0+  
-**Platform:** Linux (tested on Ubuntu 20.04+)  
-**Dependencies:** None beyond standard Unix tools  
-**Lines of Code:** 290  
-
 The script is structured as a single executable with functions for each monitoring section. It includes basic error handling and will skip sections if required tools are missing (e.g., if Docker isn't installed, it won't show container stats).
 
 ## Configuration
 
 No configuration is required by default. The script auto-detects available services and adapts its output.
 
-If you want to customize alert thresholds, edit the script:
-
-```bash
-CPU_THRESHOLD=80
-RAM_THRESHOLD=85
-DISK_THRESHOLD=90
-```
-
-## Requirements
-
-**Minimum:**
-- Bash 4.0 or higher
-- OpenClaw 0.8.0+
-- Standard Unix utilities
-
-**Optional (for enhanced features):**
-- Docker for container monitoring
-- systemctl for service status checks
 
 ## Published on ClawHub
 
 This skill is available on ClawHub for easy installation across OpenClaw deployments.
 
 **Package:** @muslimalfatih/server-health  
-**Package ID:** k978x8cex7apnry3nj974m69n180tgcg  
 **Version:** 1.0.0  
 **Published:** February 9, 2026  
 **URL:** https://clawhub.com/@muslimalfatih/server-health
@@ -160,24 +135,3 @@ server-health/
 ├── README.md         # This file
 └── LICENSE           # MIT License
 ```
-
-## License
-
-MIT License. See LICENSE file for details.
-
-## Author
-
-Built by Dominic ([@muslimalfatih](https://github.com/muslimalfatih)), a software engineer with 10+ years experience in full-stack development.
-
-**Tech stack experience:**  
-Frontend: React, Next.js, TypeScript  
-Backend: Node.js, Python, PHP  
-Infrastructure: Docker, AWS, PostgreSQL
-
-Currently based in Bali, Indonesia and open to remote opportunities (freelance, contract, part-time) in the APAC region.
-
-## Links
-
-- **ClawHub:** https://clawhub.com/@muslimalfatih/server-health
-- **OpenClaw Documentation:** https://docs.openclaw.ai
-- **OpenClaw Community:** https://discord.com/invite/clawd

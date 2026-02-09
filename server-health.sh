@@ -190,7 +190,7 @@ output_standard() {
         local sessions=$(ls /root/.openclaw/agents/main/sessions/*.json 2>/dev/null | wc -l || echo "0")
         echo "Active: ${sessions}"
     else
-        echo "Status: ❌ Not running"
+        echo "Status: Not running"
     fi
     echo ""
     
@@ -198,15 +198,15 @@ output_standard() {
     echo "🐳 SERVICES"
     local docker_count=$(get_docker_containers)
     if [[ "$docker_count" -gt 0 ]]; then
-        echo "Docker: ✅ ${docker_count} containers"
+        echo "Docker: ${docker_count} containers"
     else
-        echo "Docker: ❌ Not running"
+        echo "Docker: Not running"
     fi
     
     if systemctl is-active --quiet postgresql 2>/dev/null; then
-        echo "PostgreSQL: ✅ Running"
+        echo "PostgreSQL: Running"
     else
-        echo "PostgreSQL: ❌ Not running"
+        echo "PostgreSQL: Not running"
     fi
 }
 
@@ -273,7 +273,7 @@ output_alerts() {
     fi
     
     if [[ $alerts -eq 0 ]]; then
-        echo "✅ All systems healthy"
+        echo "All systems healthy"
     fi
 }
 
