@@ -1,76 +1,53 @@
-# OpenClaw Server Health Monitoring Skill
+# OpenClaw Server Health Monitoring
 
 [![ClawHub](https://img.shields.io/badge/ClawHub-%40muslimalfatih%2Fserver--health-blue)](https://clawhub.com/@muslimalfatih/server-health)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![OpenClaw](https://img.shields.io/badge/OpenClaw-0.8.0+-green.svg)](https://openclaw.ai)
 
-A production-ready server health monitoring skill for OpenClaw agents. Provides real-time system metrics, process monitoring, and service status checks with clean, mobile-optimized output.
+A lightweight server monitoring skill for OpenClaw agents. Displays system metrics, process information, and service status through a clean command-line interface optimized for Telegram and terminal use.
 
-## Overview
+## What It Does
 
-This skill enables OpenClaw agents to monitor server health across CPU, memory, disk usage, and running services. Designed for reliability and minimal overhead, it integrates seamlessly with OpenClaw's agent framework and delivers actionable insights through Telegram, CLI, or API.
+This skill monitors your server's health and reports back through OpenClaw. It checks CPU usage, memory consumption, disk space, and identifies resource-heavy processes. The output is designed to be readable on mobile devices while providing enough detail for quick diagnostics.
 
-**Key capabilities:**
-- System resource monitoring (CPU, RAM, Disk) with visual progress indicators
-- Top process identification by CPU and memory consumption
-- OpenClaw Gateway status and configuration reporting
-- Docker and PostgreSQL service detection
-- Multiple output formats (human-readable, JSON, alerts-only)
+The skill integrates with OpenClaw's gateway to show agent status, active sessions, and configured models. It can detect common services like Docker and PostgreSQL without requiring additional dependencies.
 
 ## Installation
 
-### Via ClawHub (Recommended)
+Install via ClawHub:
 
 ```bash
 clawhub install server-health
 ```
 
-### Manual Installation
+Or clone and install manually:
 
 ```bash
-# Clone the repository
-git clone https://github.com/muslimalfatih/openclaw-server-health-skill.git
-
-# Install to OpenClaw skills directory
-cp -r openclaw-server-health-skill ~/.openclaw/skills/server-health
-
-# Verify installation
+git clone https://github.com/muslimalfatih/openclaw-server-health.git
+cp -r openclaw-server-health ~/.openclaw/skills/server-health
 chmod +x ~/.openclaw/skills/server-health/server-health.sh
 ```
 
 ## Usage
 
-### Command Line
+Run from the command line:
 
 ```bash
-# Standard health check
-server-health
-
-# JSON output for programmatic access
-server-health --json
-
-# Alert-only mode (shows only critical issues)
-server-health --alerts-only
-
-# Verbose output (includes temperature, network stats, disk I/O)
-server-health --verbose
+server-health              # Standard output
+server-health --json       # JSON format
+server-health --alerts-only # Only show warnings
 ```
 
-### OpenClaw Integration
-
-From Telegram or any OpenClaw interface:
+Or through OpenClaw (e.g., in Telegram):
 
 ```
 /server-health
 ```
 
-The agent will execute the health check and return formatted results.
-
-## Output Example
+## Example Output
 
 ```
 === Server Health Check ===
-Timestamp: 2026-02-09 14:35:42 UTC
+Timestamp: 2026-02-09 14:46:00 UTC
 
 --- System Stats ---
 CPU:  [====------] 33% (4 cores)
@@ -83,11 +60,6 @@ Uptime: 16 weeks 4 days
 2. node          8.3%   180MB
 3. dockerd       5.1%   95MB
 
---- Top Processes (RAM) ---
-1. openclaw-gateway  382MB  0.6%
-2. postgres          256MB  12.5%
-3. node              180MB  8.3%
-
 --- OpenClaw Gateway ---
 Status: Running (PID: 1639125)
 Version: 0.8.0
@@ -96,47 +68,32 @@ Fallbacks: zai/glm-4.7, github-copilot/claude-sonnet-4.5
 Active Sessions: 3
 
 --- Services ---
-✓ Docker: Running (8 containers)
-✗ PostgreSQL: Not running
+Docker: Running (8 containers)
+PostgreSQL: Not running
 ```
+
+## How It Works
+
+The script uses standard Unix utilities (`ps`, `free`, `df`, `uptime`) to gather system information. It parses OpenClaw's status output to extract gateway details and checks for running services by querying systemd or Docker directly.
+
+Performance impact is minimal—the script typically completes in under 500ms and uses less than 5MB of memory. All processing happens locally with no external API calls.
 
 ## Technical Details
 
-### Architecture
+**Language:** Bash 4.0+  
+**Platform:** Linux (tested on Ubuntu 20.04+)  
+**Dependencies:** None beyond standard Unix tools  
+**Lines of Code:** 290  
 
-- **Language:** Bash 4.0+
-- **Dependencies:** Standard Unix utilities (`ps`, `df`, `free`, `uptime`)
-- **Execution Time:** <500ms average
-- **Memory Footprint:** <5MB
-- **Platform:** Linux (Ubuntu 20.04+, Debian 10+)
-
-### Design Principles
-
-1. **Zero External Dependencies:** Uses only standard Unix tools available on all Linux distributions
-2. **Performance First:** Optimized for sub-second execution with minimal system impact
-3. **Mobile-Friendly:** Clean emoji-based formatting optimized for Telegram and mobile interfaces
-4. **Fail-Safe:** Graceful degradation when optional tools (Docker, systemctl) are unavailable
-5. **Extensible:** Modular design allows easy addition of new metrics
-
-### Project Structure
-
-```
-server-health/
-├── SKILL.md           # OpenClaw skill manifest and documentation
-├── README.md          # This file
-├── server-health.sh   # Main monitoring script (290 lines)
-├── LICENSE            # MIT License
-└── .gitignore         # Git ignore rules
-```
+The script is structured as a single executable with functions for each monitoring section. It includes basic error handling and will skip sections if required tools are missing (e.g., if Docker isn't installed, it won't show container stats).
 
 ## Configuration
 
-No configuration required. The skill auto-detects available services and adapts output accordingly.
+No configuration is required by default. The script auto-detects available services and adapts its output.
 
-For custom alert thresholds, edit `server-health.sh`:
+If you want to customize alert thresholds, edit the script:
 
 ```bash
-# Alert thresholds (default values)
 CPU_THRESHOLD=80
 RAM_THRESHOLD=85
 DISK_THRESHOLD=90
@@ -147,99 +104,80 @@ DISK_THRESHOLD=90
 **Minimum:**
 - Bash 4.0 or higher
 - OpenClaw 0.8.0+
-- Linux kernel 3.10+
+- Standard Unix utilities
 
 **Optional (for enhanced features):**
-- Docker (for container monitoring)
-- systemctl (for service status)
-- lm-sensors (for temperature monitoring in verbose mode)
+- Docker for container monitoring
+- systemctl for service status checks
 
 ## Published on ClawHub
 
-This skill is available on [ClawHub](https://clawhub.com/@muslimalfatih/server-health) for one-command installation.
+This skill is available on ClawHub for easy installation across OpenClaw deployments.
 
-- **Package:** `@muslimalfatih/server-health`
-- **Package ID:** `k978x8cex7apnry3nj974m69n180tgcg`
-- **Version:** 1.0.0
-- **Published:** February 9, 2026
-- **ClawHub URL:** https://clawhub.com/@muslimalfatih/server-health
+**Package:** @muslimalfatih/server-health  
+**Package ID:** k978x8cex7apnry3nj974m69n180tgcg  
+**Version:** 1.0.0  
+**Published:** February 9, 2026  
+**URL:** https://clawhub.com/@muslimalfatih/server-health
 
-## Development
+## Why I Built This
 
-### Build Statistics
+Most server monitoring tools are either too heavy (Prometheus, Grafana) or require significant setup. I wanted something that could run through OpenClaw and report back to Telegram without installing a separate monitoring stack.
 
-- **Lines of Code:** 290 (Bash)
-- **Development Time:** 54 minutes
-- **Design Iterations:** 5
-- **Test Coverage:** Manual testing on Ubuntu 22.04 LTS
-- **Dependencies:** 0 external packages
-
-### Design Evolution
-
-1. **v0.1:** Basic CPU/RAM monitoring
-2. **v0.2:** Added disk usage and uptime
-3. **v0.3:** Integrated OpenClaw Gateway status
-4. **v0.4:** Added progress bars and emoji formatting
-5. **v1.0:** Production release with JSON output and service detection
-
-### Contributing
-
-Contributions welcome! Areas for enhancement:
-
-- Network bandwidth monitoring
-- Historical trend tracking
-- Custom alert webhook integration
-- Windows/macOS support via WSL/Homebrew
-- Prometheus metrics export
+The goal was to make server health checks as simple as sending a message. No dashboards, no configuration files, just instant visibility into what's happening on the machine.
 
 ## Use Cases
 
-- **DevOps Monitoring:** Quick health checks for remote servers via Telegram
-- **Automated Alerts:** Schedule periodic checks via OpenClaw cron jobs
-- **Troubleshooting:** Rapid diagnosis during incident response
-- **Capacity Planning:** Regular snapshots of resource utilization
-- **Multi-Server Management:** Deploy across fleets for centralized monitoring
+This skill works well for:
+- Quick health checks on remote servers
+- Automated monitoring via OpenClaw cron jobs
+- Incident response and troubleshooting
+- Capacity planning snapshots
+- Multi-server fleet management through a single OpenClaw instance
 
-## Portfolio Context
+## Development Notes
 
-This skill represents a practical solution to a common problem: lightweight server monitoring without enterprise tooling overhead. Built as the first published contribution to the OpenClaw ecosystem.
+Built in about an hour across five iterations. Early versions just showed CPU and RAM. Later iterations added progress bars, OpenClaw integration, and service detection.
 
-**Problem Statement:** Traditional monitoring solutions (Nagios, Prometheus, Grafana) require complex setup and resource overhead. For small-scale deployments or rapid diagnostics, a lightweight, agent-integrated solution is more practical.
+The hardest part was making the output readable on mobile while keeping it information-dense. Progress bars help visualize usage at a glance, which matters when you're checking server status from your phone.
 
-**Solution Approach:** Leverage OpenClaw's agent framework to deliver monitoring capabilities through conversational interfaces (Telegram, CLI) with zero additional infrastructure.
+## Contributing
 
-**Impact:** Enables OpenClaw users to perform server health checks without leaving their chat interface, reducing context switching and accelerating incident response.
+If you want to extend this skill:
+- Network bandwidth monitoring would be useful
+- Historical trend tracking (requires state management)
+- Alert webhook integration
+- Support for Windows/macOS via WSL or compatibility layers
+
+Pull requests welcome.
+
+## Project Structure
+
+```
+server-health/
+├── server-health.sh   # Main script
+├── SKILL.md          # OpenClaw skill manifest
+├── README.md         # This file
+└── LICENSE           # MIT License
+```
 
 ## License
 
-MIT License - see [LICENSE](LICENSE) for full terms.
-
-Copyright (c) 2026 Dominic (@muslimalfatih)
+MIT License. See LICENSE file for details.
 
 ## Author
 
-**Dominic** ([@muslimalfatih](https://github.com/muslimalfatih))
+Built by Dominic ([@muslimalfatih](https://github.com/muslimalfatih)), a software engineer with 10+ years experience in full-stack development.
 
-Senior Software Engineer with 10+ years experience building production systems.
+**Tech stack experience:**  
+Frontend: React, Next.js, TypeScript  
+Backend: Node.js, Python, PHP  
+Infrastructure: Docker, AWS, PostgreSQL
 
-**Technical Profile:**
-- **Frontend:** React, Next.js, TypeScript, TailwindCSS
-- **Backend:** Node.js, Python, PHP (Laravel), Go
-- **Databases:** PostgreSQL, MongoDB, Redis
-- **DevOps:** Docker, AWS, GCP, Terraform
-- **AI/ML:** OpenAI API, LangChain, Agent frameworks
-
-**Current Status:** Seeking remote opportunities (Freelance, Contract, Part-time) in APAC region
-
-**Location:** Bali, Indonesia (UTC+8)
+Currently based in Bali, Indonesia and open to remote opportunities (freelance, contract, part-time) in the APAC region.
 
 ## Links
 
-- **ClawHub Package:** https://clawhub.com/@muslimalfatih/server-health
+- **ClawHub:** https://clawhub.com/@muslimalfatih/server-health
 - **OpenClaw Documentation:** https://docs.openclaw.ai
-- **Author's GitHub:** https://github.com/muslimalfatih
 - **OpenClaw Community:** https://discord.com/invite/clawd
-
----
-
-**Built with OpenClaw** • *Empowering AI agents with practical skills*
